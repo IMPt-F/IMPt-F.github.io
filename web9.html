@@ -148,12 +148,6 @@
             gap: 35px;
         }
 
-        @media (max-width: 1400px) {
-            .grid-structure {
-                grid-template-columns: 1fr;
-            }
-        }
-
         /* Glass Cards */
         .cyber-card {
             background: var(--glass-core);
@@ -484,6 +478,7 @@
         .pass-telemetry-meta {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             border-top: 1px dashed rgba(255, 255, 255, 0.15);
             padding-top: 22px;
         }
@@ -516,6 +511,80 @@
 
         @keyframes beacon { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
         @keyframes matrixFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =================================================== */
+        /* 📱 MOBILE RESPONSIVE OPTIMIZATION (UPGRADED)         */
+        /* =================================================== */
+        @media (max-width: 1400px) {
+            .grid-structure {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+
+            /* 1. 彻底优化头部在手机上发生形变和失真的问题 */
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+
+            .main-title-block h1 {
+                font-size: 22px; /* 移动端字号缩小，杜绝失真爆框 */
+                letter-spacing: 0.5px; /* 紧凑字间距适应窄屏 */
+                line-height: 1.3;
+            }
+
+            .main-title-block p {
+                font-size: 11px;
+                letter-spacing: 0.5px;
+            }
+
+            .system-ticker {
+                width: 100%;
+                justify-content: center;
+                font-size: 11px;
+                padding: 10px 15px;
+            }
+
+            /* 导航标签手机自适应滚动 */
+            .tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: 5px;
+                gap: 10px;
+                margin-bottom: 25px;
+            }
+
+            .tab-btn {
+                padding: 12px 20px;
+                font-size: 13px;
+                flex-shrink: 0;
+            }
+
+            /* 优化手机端路线选择器双列排版 */
+            .select-route-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            /* 优化手机端车票字体 */
+            .node-callsign {
+                font-size: 18px;
+                min-width: 80px;
+            }
+            
+            .vector-path-line {
+                margin: 0 10px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -758,7 +827,10 @@
                         </div>
                         <div class="meta-telemetry-cell" style="text-align: right;">
                             <p>Algorithmic CO₂ Mitigation</p>
-                            <p id="lbl-traveller-co2" style="color: var(--neon-green); font-size: 26px; font-weight: 900;">-141.2 kg</p>
+                            <p id="lbl-traveller-co2" style="color: var(--neon-green); font-size: 26px; font-weight: 900; margin-bottom: 8px;">-141.2 kg</p>
+                            
+                            <p style="margin-top: 4px;">Eco-Points Exchanged</p>
+                            <p id="lbl-traveller-points" style="color: var(--neon-cyan); font-size: 20px; font-weight: 800; font-family: var(--font-mono);">1412 POINTS</p>
                         </div>
                     </div>
                 </div>
@@ -858,12 +930,10 @@
             document.getElementById('banner-res-success').style.display = 'none';
         }
 
-        // New Interaction Handler for Dynamic 起止点 (Origin/Destination) Custom Logic
         function syncSelectedNodes() {
             const originVal = document.getElementById('route-origin').value;
             const destVal = document.getElementById('route-destination').value;
 
-            // Updates the textual layout within the glass ticket pass container instantly
             document.getElementById('ticket-node-start').innerText = originVal;
             document.getElementById('ticket-node-end').innerText = destVal;
 
@@ -878,9 +948,10 @@
             let solarSimulatedVal = (seasonIndex === 'summer') ? 6.9 : 2.1;
             let fossilSimulatedVal = (seasonIndex === 'summer') ? 1.8 : 4.3;
 
-            // 如果起点终点选重了，优化抵消显示为0
+            // 如果起点终点重合，所有指标清零
             if (originVal === destVal) {
                 document.getElementById('lbl-traveller-co2').innerText = "0.0 kg";
+                document.getElementById('lbl-traveller-points').innerText = "0 POINTS";
                 return;
             }
 
@@ -889,14 +960,17 @@
             const railComputedEmission = Math.max(10.0, intermediateEnergyScore * 1.65);
             const totalMitigatedCarbon = commercialAviationBaseline - railComputedEmission;
 
+            // 实时渲染碳排放量和绿色积分数据（按减排克数 10:1 换算为奖励积分）
             document.getElementById('lbl-traveller-co2').innerText = "-" + totalMitigatedCarbon.toFixed(1) + " kg";
+            
+            const dynamicPoints = Math.round(totalMitigatedCarbon * 10);
+            document.getElementById('lbl-traveller-points').innerText = dynamicPoints + " POINTS";
         }
 
         function triggerDispatchConfirmation(nodeTag) {
             document.getElementById('banner-' + nodeTag + '-success').style.display = 'block';
         }
 
-        // Initialize viewport data processing matrix on baseline load
         executeDataPipelineDriver();
         executeDataPipelineResident();
     </script>
